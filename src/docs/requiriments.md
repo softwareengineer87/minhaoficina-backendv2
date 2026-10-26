@@ -27,12 +27,14 @@ seu negocio, facilitar o acesso a informações de clientes e veiculos.
 - RF06 - Editar peça
 - RF07 - Deletar peça
 - RF08 - Gerenciar pagamentos (entradas e saidas)
-- RF09 - Cadastrar administrador
+- RF09 - Cadastrar empresa
 - RF10 - Cadastrar funcionario
 - RF11 - Login
 - RF12 - Emitir relatorio
 - RF13 - Cadastrar cliente
 - RF14 - Editar cliente
+- RF15 - Cadastrar no estoque
+- RF16 - Atualizar estoque
 
 ## Requisitos não funcionais
 

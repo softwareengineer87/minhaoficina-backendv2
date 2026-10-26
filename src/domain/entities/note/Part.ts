@@ -1,4 +1,4 @@
-import { v4 as uuidv4 } from 'uuid';
+
 class Part {
 
   partId: string;
@@ -28,7 +28,7 @@ class Part {
   }
 
   static create(launchId: string, name: string, price: number) {
-    const partId = uuidv4();
+    const partId = crypto.randomUUID();
     return new Part(
       partId,
       launchId,

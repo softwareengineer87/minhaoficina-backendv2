@@ -1,4 +1,4 @@
-import type { BusinessRepository } from "../../../infra/repository/BusinessRepository";
+import { BusinessRepository } from "../../../infra/repository/business/BusinessRepository";
 import { Business } from "../../entities/business/Business";
 import type { UseCase } from "../UseCase";
 
