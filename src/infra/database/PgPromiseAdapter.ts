@@ -12,7 +12,7 @@ class PgPromiseAdapter implements DatabaseConnection {
   protected connection: any
 
   constructor() {
-    const host = process.env.POSTGRES_HOST || 'dpg-dc4m3cs9v7es73fgv5ng-a';
+    const host = process.env.POSTGRES_HOST || 'dpg-dc4m3cs9v7es73fgv5ng-a.oregon-postgres.render.com';
     const user = process.env.POSTGRES_USER || 'minhaoficina_user';
     const password = process.env.POSTGRES_PASSWORD || 'RblJrTvXQK82UdxMU5Snul46as7ev1lJ';
     const database = process.env.POSTGRES_DB || 'minhaoficina';
