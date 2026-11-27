@@ -19,8 +19,8 @@ app.use(cors({
 app.use(cookie());
 
 const connection = new PgPromiseAdapter();
-// connection.executeScript('./database/create.sql');
-connection.query('./create-r4tpv548.sql', []).catch(console.error);
+connection.executeScript('./create-r4tpv548.sql');
+// connection.query('./create-r4tpv548.sql', []).catch(console.error);
 app.use(businessRoutes({ connection }));
 app.use(noteRoutes({ connection }));
 app.use(stockRoutes({ connection }));
