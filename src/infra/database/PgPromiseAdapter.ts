@@ -19,7 +19,13 @@ class PgPromiseAdapter implements DatabaseConnection {
     const port = process.env.POSTGRES_PORT || '5432';
 
     const connectionString = `postgresql://${user}:${password}@${host}:${port}/${database}`;
-    this.connection = pgp()(connectionString);
+    const isProduction = process.env.NODE_ENV === "production" || 'production';
+    this.connection = pgp()({
+      connectionString,
+      ssl: isProduction
+        ? { rejectUnauthorized: false }
+        : false,
+    });
   }
 
   async query(statement: string, params: any): Promise<any> {
