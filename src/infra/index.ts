@@ -1,7 +1,7 @@
 
 import { Elysia } from 'elysia';
 import cors from '@elysiajs/cors';
-// import createSql from '../infra/database/create.sql';
+import createSql from '../infra/database/create.sql';
 import { PgPromiseAdapter } from './database/PgPromiseAdapter';
 import { cookie } from '@elysiajs/cookie';
 import businessRoutes from '../routes/businessRoutes';
@@ -19,8 +19,8 @@ app.use(cors({
 app.use(cookie());
 
 const connection = new PgPromiseAdapter();
-connection.executeScript('./dist/database/create.sql');
-// connection.query(createSql, []).catch(console.error);
+// connection.executeScript('./database/create.sql');
+connection.query(createSql, []).catch(console.error);
 app.use(businessRoutes({ connection }));
 app.use(noteRoutes({ connection }));
 app.use(stockRoutes({ connection }));
