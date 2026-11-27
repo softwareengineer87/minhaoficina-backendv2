@@ -1,27 +1,22 @@
 import Elysia from "elysia";
-import { Create } from "../../domain/usecases/stock/Create";
-import { StockRepository } from "../../infra/repository/stock/StockRepository";
-import { Update } from "../../domain/usecases/stock/Update";
-import { GetAll } from "../../domain/usecases/stock/GetAll";
-import { DatabaseConnection } from "../../infra/database/PgPromiseAdapter";
-import { Delete } from "../../domain/usecases/stock/Delete";
-import { Search } from "../../domain/usecases/stock/Search";
+import { DatabaseConnection } from "../infra/database/PgPromiseAdapter";
+import { Create } from "../domain/usecases/stock/Create";
+import { StockRepositoryDadabase } from "../infra/repository/stock/StockRepository";
+import { Update } from "../domain/usecases/stock/Update";
+import { GetAll } from "../domain/usecases/stock/GetAll";
+import { Delete } from "../domain/usecases/stock/Delete";
+import { Search } from "../domain/usecases/stock/Search";
 
-class StockController {
+interface StockRoutesOptions {
+  connection: DatabaseConnection;
+}
 
-  private app;
-  private stockRepository;
+export function stockRoutes({ connection }: StockRoutesOptions) {
 
-  constructor(
-    app: Elysia,
-    stockRepository: StockRepository
-  ) {
-    this.app = app;
-    this.stockRepository = stockRepository
-  }
+  const stockRepository = new StockRepositoryDadabase(connection);
 
-  save() {
-    this.app.post('/stock/:business_id', async ({ body, params, set }) => {
+  return new Elysia({ prefix: 'stocks' })
+    .post('/:business_id', async ({ body, params, set }) => {
       try {
         const { business_id } = params as { business_id: string };
         const {
@@ -35,7 +30,7 @@ class StockController {
           quantity: number,
           minimum_stock: number
         };
-        const createStock = new Create(this.stockRepository);
+        const createStock = new Create(stockRepository);
         const inputStock = {
           businessId: business_id,
           title,
@@ -59,11 +54,8 @@ class StockController {
           error: true
         }
       }
-    });
-  }
-
-  update() {
-    this.app.put('/stock/:product_id/:business_id', async ({ body, params, set }) => {
+    })
+    .put('/:product_id/:business_id', async ({ body, params, set }) => {
       try {
         const { product_id, business_id } = params as
           { product_id: string, business_id: string };
@@ -78,7 +70,7 @@ class StockController {
           quantity: number,
           minimum_stock: number
         };
-        const updateStock = new Update(this.stockRepository);
+        const updateStock = new Update(stockRepository);
         const createdAt = new Date();
         const inputStock = {
           businessId: business_id,
@@ -104,11 +96,8 @@ class StockController {
           error: true
         }
       }
-    });
-  }
-
-  getAll(connection: DatabaseConnection) {
-    this.app.get('/stocks/:business_id', async ({ params, query, set }) => {
+    })
+    .get('/:business_id', async ({ params, query, set }) => {
       try {
         const { business_id } = params as { business_id: string };
         const { page, title } = query;
@@ -135,14 +124,11 @@ class StockController {
           error: true
         }
       }
-    });
-  }
-
-  deleteStock() {
-    this.app.delete('/stock/:product_id', async ({ params, set }) => {
+    })
+    .delete('/:product_id', async ({ params, set }) => {
       try {
         const { product_id } = params as { product_id: string };
-        const deleteProduct = new Delete(this.stockRepository);
+        const deleteProduct = new Delete(stockRepository);
         const { productId } = await deleteProduct.execute(product_id);
         return {
           message: 'Produto deletado com sucesso!',
@@ -158,16 +144,13 @@ class StockController {
           error: true
         }
       }
-    });
-  }
-
-  search() {
-    this.app.get('/stock/search/:business_id', async ({ params, query, set }) => {
+    })
+    .get('/search/:business_id', async ({ params, query, set }) => {
       try {
         const { business_id } = params as
           { business_id: string };
         const { title } = query as { title: string }
-        const search = new Search(this.stockRepository);
+        const search = new Search(stockRepository);
         const stocks = await search.execute(business_id, title);
         set.status = 200;
         return stocks
@@ -181,9 +164,5 @@ class StockController {
         }
       }
     });
-  }
-
 }
-
-export { StockController }
 

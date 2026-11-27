@@ -1,32 +1,39 @@
 import { Elysia, t } from "elysia";
-import { Signup } from "../../domain/usecases/business/Signup";
-import { GetByEmail } from "../../domain/usecases/business/GetByEmail";
-import { SignIn } from "../../domain/usecases/business/SignIn";
-import type { BusinessRepository } from "../../infra/repository/business/BusinessRepository";
-import { MakeLogo } from "../../domain/usecases/business/MakeLogo";
-import { Update } from "../../domain/usecases/business/Update";
-import { GetById } from "../../domain/usecases/business/GetById";
-import { GetLogo } from "../../domain/usecases/business/GetLogo";
-import { Cloudinary } from "../Cloudinary";
-import { CloudinaryModel } from "../CloudinaryModel";
-import { SaveNotification } from "../../domain/usecases/business/SaveNotification";
-import { GetNotifications } from "../../domain/usecases/business/GetNotifications";
+import { DatabaseConnection } from "../infra/database/PgPromiseAdapter";
+import { BusinessRepositoryDatabase } from "../infra/repository/business/BusinessRepository";
+import { Signup } from "../domain/usecases/business/Signup";
+import { GetByEmail } from "../domain/usecases/business/GetByEmail";
+import { SignIn } from "../domain/usecases/business/SignIn";
+import { Cloudinary } from "../adapters/Cloudinary";
+import { MakeLogo } from "../domain/usecases/business/MakeLogo";
+import { CloudinaryModel } from "../adapters/CloudinaryModel";
+import { GetLogo } from "../domain/usecases/business/GetLogo";
+import { Update } from "../domain/usecases/business/Update";
+import { GetById } from "../domain/usecases/business/GetById";
+import { SaveNotification } from "../domain/usecases/business/SaveNotification";
+import { GetNotifications } from "../domain/usecases/business/GetNotifications";
 
-class BusinessController {
+interface BusinessOptions {
+  connection: DatabaseConnection;
+}
 
-  constructor(readonly app: Elysia, readonly businessRepository: BusinessRepository) { }
+export default function businessRoutes({ connection }: BusinessOptions) {
 
-  save() {
-    this.app.post('/business/signup', async ({ body, set }) => {
+  const businessRepository = new BusinessRepositoryDatabase(connection);
+
+  return new Elysia({ prefix: '/business' })
+    .post('/signup', async ({ body, set }) => {
       try {
-        const signup = new Signup(this.businessRepository);
-        const { name, email, password } = body;
+        const signup = new Signup(businessRepository);
+        const { name, email, password } = body as {
+          name: string, email: string, password: string
+        };
         const inputSignup = {
           name,
           email,
           password
         }
-        const getByEmail = new GetByEmail(this.businessRepository);
+        const getByEmail = new GetByEmail(businessRepository);
         await getByEmail.execute(email);
         set.status = 201;
         const { businessId } = await signup.execute(inputSignup);
@@ -36,27 +43,20 @@ class BusinessController {
         }
       } catch (error: any) {
         set.status = 500;
-        console.error(`Erro no login: ${error.message}`);
+        console.error(`Erro ao cadastrar: ${error.message}`);
         return {
           statusCode: 500,
           message: error.message || 'Erro interno no servidor',
           error: true
         }
       }
-    }, {
-      body: t.Object({
-        name: t.String(),
-        email: t.String(),
-        password: t.String()
-      })
-    });
-  }
-
-  signIn() {
-    const signIn = new SignIn(this.businessRepository);
-    this.app.post('/business/sign-in', async ({ body, set }) => {
+    })
+    .post('/sign-in', async ({ body, set }) => {
+      const signIn = new SignIn(businessRepository);
       try {
-        const { email, password } = body;
+        const { email, password } = body as {
+          email: string, password: string
+        };
         const { token, payload } = await signIn.execute(email, password);
         set.status = 201;
         return {
@@ -73,19 +73,11 @@ class BusinessController {
           error: true
         }
       }
-    }, {
-      body: t.Object({
-        email: t.String(),
-        password: t.String()
-      })
-    });
-  }
-
-  makeLogo() {
-    this.app.post('/business/logo/:business_id', async ({ body, params, set }) => {
+    })
+    .post('/logo/:business_id', async ({ body, params, set }) => {
       try {
         const cloudinary = new Cloudinary();
-        const makeLogo = new MakeLogo(this.businessRepository);
+        const makeLogo = new MakeLogo(businessRepository);
         const { business_id } = params as { business_id: string };
         const photo = body as { imagem: File };
         const arrayBuffer = await photo.imagem.arrayBuffer();
@@ -117,14 +109,11 @@ class BusinessController {
           maxSize: '5m' // Opcional: limite de tamanho
         })
       })
-    });
-  }
-
-  getLogo() {
-    this.app.get('business/logo/:business_id', async ({ params, set }) => {
+    })
+    .get('/logo/:business_id', async ({ params, set }) => {
       try {
         const { business_id } = params as { business_id: string };
-        const getLogo = new GetLogo(this.businessRepository);
+        const getLogo = new GetLogo(businessRepository);
         const { logoId, businessId, url } = await getLogo.execute(business_id);
         return {
           logoId,
@@ -139,13 +128,10 @@ class BusinessController {
           error: true
         }
       }
-    });
-  }
-
-  update() {
-    this.app.put('/business/update/:business_id', async ({ body, params, set }) => {
+    })
+    .put('/update/:business_id', async ({ body, params, set }) => {
       try {
-        const update = new Update(this.businessRepository);
+        const update = new Update(businessRepository);
         const {
           name,
           email,
@@ -155,7 +141,7 @@ class BusinessController {
           email: string,
           password: string
         };
-        const { business_id } = params;
+        const { business_id } = params as { business_id: string };
         const businessData: any = {
           name,
           email
@@ -177,17 +163,11 @@ class BusinessController {
           error: true
         }
       }
-    }, {
-      params: t.Object({
-        business_id: t.String()
-      })
-    });
-  }
-
-  getById() {
-    this.app.get('business/getbyid/:business_id', async ({ params, set }) => {
+    })
+    .get('/getbyid/:business_id', async ({ params, set }) => {
+      console.log('business get id');
       try {
-        const getById = new GetById(this.businessRepository);
+        const getById = new GetById(businessRepository);
         const { business_id } = params;
         const business = await getById.execute(business_id);
         set.status = 200;
@@ -200,13 +180,10 @@ class BusinessController {
           error: true
         }
       }
-    });
-  }
-
-  saveNotification() {
-    this.app.post('/business/notifications/:business_id', async ({ body, params, set }) => {
+    })
+    .post('/notifications/:business_id', async ({ body, params, set }) => {
       try {
-        const notification = new SaveNotification(this.businessRepository);
+        const notification = new SaveNotification(businessRepository);
         const { title } = body as { title: string };
         const { business_id } = params as { business_id: string };
         const inputNotification = {
@@ -228,13 +205,10 @@ class BusinessController {
           error: true
         }
       }
-    });
-  }
-
-  getNotifications() {
-    this.app.get('/business/notifications/:business_id', async ({ params, set }) => {
+    })
+    .get('/notifications/:business_id', async ({ params, set }) => {
       try {
-        const getNotifications = new GetNotifications(this.businessRepository);
+        const getNotifications = new GetNotifications(businessRepository);
         const { business_id } = params as { business_id: string };
         const notifications = await getNotifications.execute(business_id);
         set.status = 200;
@@ -250,10 +224,5 @@ class BusinessController {
         }
       }
     });
-  }
-
-
 }
-
-export { BusinessController }
 

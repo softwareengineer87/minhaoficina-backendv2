@@ -2,10 +2,9 @@ import { CustomerRepository } from "../../../infra/repository/customer/CustomerR
 import type { NoteRepository } from "../../../infra/repository/note/NoteRepository";
 import { Customer } from "../../entities/customer/Customer";
 import { Note } from "../../entities/note/Note";
+import { Vehicle } from "../../entities/Vehicle";
 
 class MakeNote {
-
-  customerId: string = '';
 
   constructor(
     readonly noteRepository: NoteRepository,
@@ -23,18 +22,21 @@ class MakeNote {
     if (!customerData) {
       await this.customerRepository.save(customer);
     }
-    const customerByEmail = await this.customerRepository.getByEmail(customer.getEmail());
-    this.customerId = customerByEmail!.customerId;
-    const note = Note.create(
-      input.businessId,
-      this.customerId,
+    const customerEmail = await this.customerRepository.getByEmail(customer.getEmail());
+    const vehicle = Vehicle.create(
+      customerEmail!.customerId,
       input.model,
       input.kilometer,
-      input.plate,
+      input.plate
+    );
+    await this.noteRepository.saveVehicle(vehicle);
+    const note = Note.create(
+      input.businessId,
+      customerEmail!.customerId,
       input.observation,
       input.date
     );
-    await this.noteRepository.save(note);
+    await this.noteRepository.saveNote(note);
     return {
       noteId: note.noteId
     }

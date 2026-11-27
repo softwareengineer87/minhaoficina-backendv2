@@ -19,13 +19,20 @@ CREATE TABLE IF NOT EXISTS notes (
   note_id TEXT PRIMARY KEY,
   business_id TEXT,
   customer_id TEXT,
-  model TEXT,
-  kilometer INTEGER,
-  plate TEXT,
   observation TEXT,
   date TIMESTAMP,
 
   CONSTRAINT fk_business FOREIGN KEY(business_id) REFERENCES business(business_id),
+  CONSTRAINT fk_customer FOREIGN KEY(customer_id) REFERENCES customers(customer_id)
+);
+
+CREATE TABLE IF NOT EXISTS vehicles (
+  vehicle_id TEXT PRIMARY KEY,
+  customer_id TEXT,
+  model TEXT,
+  kilometer INTEGER,
+  plate TEXT,
+
   CONSTRAINT fk_customer FOREIGN KEY(customer_id) REFERENCES customers(customer_id)
 );
 
@@ -34,6 +41,7 @@ CREATE TABLE IF NOT EXISTS parts (
   note_id TEXT,
   name TEXT,
   price NUMERIC,
+  quantity INTEGER,
   
   CONSTRAINT fk_notes FOREIGN KEY(note_id) REFERENCES notes(note_id)  
 );
@@ -75,19 +83,29 @@ CREATE TABLE IF NOT EXISTS notifications (
   CONSTRAINT fk_business FOREIGN KEY(business_id) REFERENCES business(business_id)  
 );
 
-CREATE TABLE IF NOT EXISTS entrances_os (
+CREATE TABLE IF NOT EXISTS os (
   os_id TEXT PRIMARY KEY,
   customer_id TEXT,
   business_id TEXT,
-  email TEXT,
-  name TEXT,
-  cpf TEXT,
-  phone TEXT,
-  text TEXT,
+  description TEXT,
+  date TIMESTAMP,
+
+  CONSTRAINT fk_customer FOREIGN KEY(customer_id) REFERENCES customers(customer_id),
+  CONSTRAINT fk_business FOREIGN KEY(business_id) REFERENCES business(business_id)  
+);
+
+CREATE TABLE IF NOT EXISTS payments (
+  payment_id TEXT PRIMARY KEY,
+  business_id TEXT,
+  title TEXT,
+  type VARCHAR(80),
+  value NUMERIC,
+  status BOOLEAN,
+  created_at TIMESTAMP,
 
   CONSTRAINT fk_business FOREIGN KEY(business_id) REFERENCES business(business_id)  
 );
 
 CREATE UNIQUE INDEX IF NOT EXISTS note_idx ON notes(note_id);
-CREATE UNIQUE INDEX IF NOT EXISTS entrance_idx ON entrances_os(os_id);
+CREATE UNIQUE INDEX IF NOT EXISTS os_idx ON os(os_id);
 CREATE UNIQUE INDEX IF NOT EXISTS stock_idx ON stocks(product_id);

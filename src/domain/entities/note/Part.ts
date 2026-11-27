@@ -1,18 +1,20 @@
 
 class Part {
 
-  partId: string;
-  launchId: string;
-  name: string;
-  price: number;
+  private partId: string;
+  private noteId: string;
+  private name: string;
+  private price: number;
+  private quantity: number;
 
   constructor(
     partId: string,
-    launchId: string,
+    noteId: string,
     name: string,
-    price: number
+    price: number,
+    quantity: number
   ) {
-    if (launchId === '' || launchId === undefined) {
+    if (noteId === '' || noteId === undefined) {
       throw new Error('Cadastre o lancamento primeiro.');
     }
     if (name === '') {
@@ -21,20 +23,54 @@ class Part {
     if (String(price) === '') {
       throw new Error('O preco e obrigatorio.');
     }
+    if (quantity < 1 || String(quantity) === '') {
+      throw new Error('A quantidade precisa ser maior ou igual a 1');
+    }
     this.partId = partId;
-    this.launchId = launchId;
+    this.noteId = noteId;
     this.name = name;
     this.price = price;
+    this.quantity = quantity;
   }
 
-  static create(launchId: string, name: string, price: number) {
+  static create(
+    noteId: string,
+    name: string,
+    price: number,
+    quantity: number
+  ) {
     const partId = crypto.randomUUID();
     return new Part(
       partId,
-      launchId,
+      noteId,
       name,
-      price
+      price,
+      quantity
     );
+  }
+
+  calculateTotal() {
+    return this.price * this.quantity;
+  }
+
+  getPartId() {
+    return this.partId;
+  }
+
+  getNoteId() {
+    return this.noteId;
+  }
+
+  getName() {
+    return this.name;
+  }
+
+  getPrice() {
+    return this.price;
+  }
+
+  getQuantity() {
+    return this.quantity;
   }
 
 }

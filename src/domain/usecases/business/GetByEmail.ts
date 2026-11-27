@@ -7,11 +7,10 @@ class GetByEmail {
   async execute(email: string): Promise<Output> {
     const business = await this.businessRepository.getByEmail(email);
     return {
-      businessId: business?.getBusinessId(),
-      name: business?.getName(),
+      businessId: business?.businessId,
+      name: business?.name,
       email: business?.getEmail(),
-      password: business?.getPassword(),
-      cpf: business?.getCpf()
+      password: business?.getPassword()
     }
   }
 
@@ -22,7 +21,6 @@ type Output = {
   name: string | undefined;
   email: string | undefined;
   password: string | undefined;
-  cpf: string | undefined;
 }
 
 export { GetByEmail }

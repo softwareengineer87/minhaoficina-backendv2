@@ -62,7 +62,7 @@ class Stock {
     );
   }
 
-  calculateTotalPrice(): number {
+  calculateTotal(): number {
     return this.price * this.quantity;
   }
 

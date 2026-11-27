@@ -2,11 +2,11 @@
 class Stack {
 
   private count: number;
-  private items: {};
+  private items: [];
 
   constructor() {
     this.count = 0;
-    this.items = {};
+    this.items = [];
   }
 
   push(element: any) {
@@ -45,9 +45,9 @@ class Stack {
 
   search(name: string) {
     if (this.isEmpty()) {
-      return {};
+      return [];
     }
-    const names = {};
+    const names = [];
     let index = 0;
     for (let i = 0; i < this.count; i++) {
       if (this.items[i].name.toLocaleLowerCase().sttarsWith() === name) {
@@ -60,7 +60,7 @@ class Stack {
 
   clear() {
     this.count = 0;
-    this.items = {};
+    this.items = [];
   }
 
 }
