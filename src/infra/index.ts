@@ -1,7 +1,7 @@
 
 import { Elysia } from 'elysia';
 import cors from '@elysiajs/cors';
-import createSql from '../infra/database/create.sql';
+import createSql from '../infra/database/create.sql' with { type: 'text' };
 import { PgPromiseAdapter } from './database/PgPromiseAdapter';
 import { cookie } from '@elysiajs/cookie';
 import businessRoutes from '../routes/businessRoutes';
@@ -20,10 +20,14 @@ app.use(cookie());
 
 const connection = new PgPromiseAdapter();
 // connection.executeScript('./database/create.sql');
-connection.query(createSql, []).catch(console.error);
-app.use(businessRoutes({ connection }));
-app.use(noteRoutes({ connection }));
-app.use(stockRoutes({ connection }));
+try {
+  await connection.query(createSql, []).catch(console.error);
+} catch (error) {
+  console.error('Erro ao executar create.sql:', error);
+}
+app.use(businessRoutes({ connection }))
+  .use(noteRoutes({ connection }))
+  .use(stockRoutes({ connection }));
 
 // app.group('/dashboard', (app) => app
 //   .onBeforeHandle(({ headers, set }) => {
@@ -77,8 +81,8 @@ app.ws('ws', {
 
 });
 
-const PORT = Number(process.env.PORT);
-app.listen(3333, () => {
+const PORT = Number(process.env.PORT) || 3333;
+app.listen(PORT, () => {
   console.log(`Server running at ${app.server?.url}`)
 });
 
