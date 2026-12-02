@@ -1,13 +1,11 @@
 import { EntranceOS } from "../../../domain/entities/note/EntranceOS";
 import type { Note } from "../../../domain/entities/note/Note";
 import { Part } from "../../../domain/entities/note/Part";
-import { Vehicle } from "../../../domain/entities/Vehicle";
 import type { DatabaseConnection } from "../../database/PgPromiseAdapter";
 
 export interface NoteRepository {
   saveNote(note: Note): Promise<void>;
   savePart(part: Part): Promise<void>;
-  saveVehicle(vehicle: Vehicle): Promise<void>;
   get(noteId: string): Promise<Note[]>;
   saveOs(entranceOs: EntranceOS): Promise<void>;
 }
@@ -29,14 +27,6 @@ class NoteRepositoryDatabase implements NoteRepository {
     VALUES($1, $2, $3, $4, $5)`, [part.getPartId(),
     part.getNoteId(), part.getName(), part.getPrice(),
     part.getQuantity()]);
-  }
-
-  async saveVehicle(vehicle: Vehicle): Promise<void> {
-    await this.connection.query(`INSERT INTO vehicles
-    (vehicle_id, customer_id, model, kilometer, plate)
-    VALUES($1, $2, $3, $4, $5)`, [vehicle.getVehicleId(),
-    vehicle.getCustomerId(), vehicle.getModel(),
-    vehicle.getKilometer(), vehicle.getPlate()]);
   }
 
   async get(noteId: string): Promise<Note[]> {

@@ -1,9 +1,14 @@
 import { Customer } from "../../../domain/entities/customer/Customer";
+import { EntryChecklist } from "../../../domain/entities/customer/EntryChecklist";
+import { Vehicle } from "../../../domain/entities/Vehicle";
 import type { DatabaseConnection } from "../../database/PgPromiseAdapter";
 
 interface CustomerRepository {
   save(customer: Customer): Promise<void>;
   getByEmail(email: string): Promise<Customer | null>;
+  saveEntryChecklist(entryChecklist: EntryChecklist): Promise<void>;
+  getEntryChecklistById(entryChecklistId: string): Promise<EntryChecklist>;
+  saveVehicle(vehicle: Vehicle): Promise<void>;
 }
 
 class CustomerRepositoryDatabase implements CustomerRepository {
@@ -30,6 +35,37 @@ class CustomerRepositoryDatabase implements CustomerRepository {
 
     return null;
   }
+
+  async saveEntryChecklist(entryChecklist: EntryChecklist): Promise<void> {
+    await this.connection.query(`INSERT INTO entry_checklists
+    (entry_checklist_id, customer_id, vehicle_id, business_id, checkin_date, observations)
+    VALUES($1, $2, $3, $4, $5, $6)`, [entryChecklist.getEntryChecklistId(),
+    entryChecklist.getCustomerId(), entryChecklist.getVehicleId(), entryChecklist.getBusinessId(),
+    entryChecklist.getCheckinDate(), entryChecklist.getObservations()]);
+  }
+
+  async getEntryChecklistById(entryChecklistId: string): Promise<EntryChecklist> {
+    const [checklistData] = await this.connection.query(`SELECT * FROM entry_checklists
+    WHERE entry_checklist_id = $1`, [entryChecklistId]);
+
+    return new EntryChecklist(
+      checklistData.entry_checklist_id,
+      checklistData.customer_id,
+      checklistData.vehicle_id,
+      checklistData.business_id,
+      checklistData.checkin_date,
+      checklistData.observations
+    );
+  }
+
+  async saveVehicle(vehicle: Vehicle): Promise<void> {
+    await this.connection.query(`INSERT INTO vehicles
+    (vehicle_id, customer_id, model, kilometer, plate)
+    VALUES($1, $2, $3, $4, $5)`, [vehicle.getVehicleId(),
+    vehicle.getCustomerId(), vehicle.getModel(),
+    vehicle.getKilometer(), vehicle.getPlate()]);
+  }
+
 
 }
 

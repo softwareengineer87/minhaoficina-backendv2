@@ -29,7 +29,7 @@ class MakeNote {
       input.kilometer,
       input.plate
     );
-    await this.noteRepository.saveVehicle(vehicle);
+    await this.customerRepository.saveVehicle(vehicle);
     const note = Note.create(
       input.businessId,
       customerEmail!.customerId,

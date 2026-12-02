@@ -19,12 +19,12 @@ app.use(cors({
 app.use(cookie());
 
 const connection = new PgPromiseAdapter();
-// connection.executeScript('./database/create.sql');
-try {
-  await connection.query(createSql, []).catch(console.error);
-} catch (error) {
-  console.error('Erro ao executar create.sql:', error);
-}
+connection.executeScript('./database/create.sql');
+// try {
+//   await connection.query(createSql, []).catch(console.error);
+// } catch (error) {
+//   console.error('Erro ao executar create.sql:', error);
+// }
 app.use(businessRoutes({ connection }))
   .use(noteRoutes({ connection }))
   .use(stockRoutes({ connection }));

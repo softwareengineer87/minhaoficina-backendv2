@@ -35,6 +35,8 @@ seu negocio, facilitar o acesso a informações de clientes e veiculos.
 - RF14 - Editar cliente
 - RF15 - Cadastrar no estoque
 - RF16 - Atualizar estoque
+- RF17 - Cadastrar checklist de entrada
+- RF18 - Exibir lista de checklist + pesquisa por nome do cliente
 
 ## Requisitos não funcionais
 
