@@ -8,7 +8,9 @@ interface CustomerRepository {
   getByEmail(email: string): Promise<Customer | null>;
   saveEntryChecklist(entryChecklist: EntryChecklist): Promise<void>;
   getEntryChecklistById(entryChecklistId: string): Promise<EntryChecklist>;
+  getAllEntryChecklist(businessId: string): Promise<EntryChecklist[]>;
   saveVehicle(vehicle: Vehicle): Promise<void>;
+  getVehicleByPlate(vehiclePlate: string): Promise<Vehicle>;
 }
 
 class CustomerRepositoryDatabase implements CustomerRepository {
@@ -58,6 +60,12 @@ class CustomerRepositoryDatabase implements CustomerRepository {
     );
   }
 
+  async getAllEntryChecklist(businessId: string): Promise<EntryChecklist[]> {
+    const checklists = await this.connection.query(`SELECT * FROM entry_checklists
+    WHERE business_id_id = $1`, [businessId]);
+    return checklists;
+  }
+
   async saveVehicle(vehicle: Vehicle): Promise<void> {
     await this.connection.query(`INSERT INTO vehicles
     (vehicle_id, customer_id, model, kilometer, plate)
@@ -66,6 +74,17 @@ class CustomerRepositoryDatabase implements CustomerRepository {
     vehicle.getKilometer(), vehicle.getPlate()]);
   }
 
+  async getVehicleByPlate(vehiclePlate: string): Promise<Vehicle> {
+    const [vehicleData] = await this.connection.query(`SELECT * vehicles
+    WHERE plate = $1`, vehiclePlate);
+    return new Vehicle(
+      vehicleData.vehicle_id,
+      vehicleData.customer_id,
+      vehicleData.model,
+      vehicleData.kilometer,
+      vehicleData.plate
+    );
+  }
 
 }
 

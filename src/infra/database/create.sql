@@ -106,6 +106,20 @@ CREATE TABLE IF NOT EXISTS payments (
   CONSTRAINT fk_business FOREIGN KEY(business_id) REFERENCES business(business_id)  
 );
 
+CREATE TABLE IF NOT EXISTS entry_checklists (
+  entry_checklist_id TEXT PRIMARY KEY,
+  customer_id TEXT,
+  vehicle_id TEXT,
+  business_id TEXT,
+  checkin_date TIMESTAMP,
+  observations TEXT,
+
+  CONSTRAINT fk_customer FOREIGN KEY(customer_id) REFERENCES customers(customer_id),
+  CONSTRAINT fk_vehicle FOREIGN KEY(vehicle_id) REFERENCES vehicles(vehicle_id),
+  CONSTRAINT fk_business FOREIGN KEY(business_id) REFERENCES business(business_id)  
+);
+
+
 CREATE UNIQUE INDEX IF NOT EXISTS note_idx ON notes(note_id);
 CREATE UNIQUE INDEX IF NOT EXISTS os_idx ON os(os_id);
 CREATE UNIQUE INDEX IF NOT EXISTS stock_idx ON stocks(product_id);

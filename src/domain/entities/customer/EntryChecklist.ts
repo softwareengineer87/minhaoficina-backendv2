@@ -65,6 +65,7 @@ class EntryChecklist {
   getObservations() {
     return this.observations;
   }
+
 }
 
 export { EntryChecklist }
