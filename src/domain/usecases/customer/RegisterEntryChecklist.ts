@@ -14,12 +14,13 @@ class RegisterEntryChecklist {
       input.cpf,
       input.phone
     );
-    const customerData = await this.customerRepository.getByEmail(input.email);
+    const customerData = await this.customerRepository.getByEmail(customer.getEmail());
     if (!customerData) {
       await this.customerRepository.save(customer);
     }
+    const customerEmail = await this.customerRepository.getByEmail(customer.getEmail());
     const vehicle = Vehicle.create(
-      customer.customerId,
+      customerEmail!.customerId,
       input.model,
       input.kilometer,
       input.plate
@@ -29,8 +30,8 @@ class RegisterEntryChecklist {
       await this.customerRepository.saveVehicle(vehicle);
     }
     const entryChecklist = EntryChecklist.create(
+      customerEmail!.customerId,
       vehicle.getVehicleId(),
-      customer.customerId,
       input.businessId,
       input.checkinDate,
       input.observations

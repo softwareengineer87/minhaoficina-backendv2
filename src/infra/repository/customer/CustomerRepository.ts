@@ -10,7 +10,7 @@ interface CustomerRepository {
   getEntryChecklistById(entryChecklistId: string): Promise<EntryChecklist>;
   getAllEntryChecklist(businessId: string): Promise<EntryChecklist[]>;
   saveVehicle(vehicle: Vehicle): Promise<void>;
-  getVehicleByPlate(vehiclePlate: string): Promise<Vehicle>;
+  getVehicleByPlate(vehiclePlate: string): Promise<Vehicle | null>;
 }
 
 class CustomerRepositoryDatabase implements CustomerRepository {
@@ -62,7 +62,7 @@ class CustomerRepositoryDatabase implements CustomerRepository {
 
   async getAllEntryChecklist(businessId: string): Promise<EntryChecklist[]> {
     const checklists = await this.connection.query(`SELECT * FROM entry_checklists
-    WHERE business_id_id = $1`, [businessId]);
+    WHERE business_id = $1`, [businessId]);
     return checklists;
   }
 
@@ -74,16 +74,19 @@ class CustomerRepositoryDatabase implements CustomerRepository {
     vehicle.getKilometer(), vehicle.getPlate()]);
   }
 
-  async getVehicleByPlate(vehiclePlate: string): Promise<Vehicle> {
-    const [vehicleData] = await this.connection.query(`SELECT * vehicles
+  async getVehicleByPlate(vehiclePlate: string): Promise<Vehicle | null> {
+    const [vehicleData] = await this.connection.query(`SELECT * FROM vehicles
     WHERE plate = $1`, vehiclePlate);
-    return new Vehicle(
-      vehicleData.vehicle_id,
-      vehicleData.customer_id,
-      vehicleData.model,
-      vehicleData.kilometer,
-      vehicleData.plate
-    );
+    if (vehicleData) {
+      return new Vehicle(
+        vehicleData.vehicle_id,
+        vehicleData.customer_id,
+        vehicleData.model,
+        vehicleData.kilometer,
+        vehicleData.plate
+      );
+    }
+    return null;
   }
 
 }

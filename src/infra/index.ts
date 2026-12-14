@@ -7,6 +7,7 @@ import { cookie } from '@elysiajs/cookie';
 import businessRoutes from '../routes/businessRoutes';
 import { noteRoutes } from '../routes/noteRoutes';
 import { stockRoutes } from '../routes/stockRoutes';
+import { customerRoutes } from '../routes/customerRoutes';
 const app = new Elysia()
 
 app.use(cors({
@@ -19,15 +20,16 @@ app.use(cors({
 app.use(cookie());
 
 const connection = new PgPromiseAdapter();
-connection.executeScript('./database/create.sql');
-// try {
-//   await connection.query(createSql, []).catch(console.error);
-// } catch (error) {
-//   console.error('Erro ao executar create.sql:', error);
-// }
+// connection.executeScript('./database/create.sql');
+try {
+  await connection.query(createSql, []).catch(console.error);
+} catch (error) {
+  console.error('Erro ao executar create.sql:', error);
+}
 app.use(businessRoutes({ connection }))
   .use(noteRoutes({ connection }))
-  .use(stockRoutes({ connection }));
+  .use(stockRoutes({ connection }))
+  .use(customerRoutes({ connection }))
 
 // app.group('/dashboard', (app) => app
 //   .onBeforeHandle(({ headers, set }) => {
@@ -51,29 +53,29 @@ app.use(businessRoutes({ connection }))
 //   .get('/notes/:business_id', ({ query, params, set }) => noteController.getNotes(query, params, set))
 // )
 
-app.ws('ws', {
-  open(ws) {
-    ws.subscribe('notification');
-    console.log(`cliente ${ws.id} entrou.`);
-    ws.publish('chat-geral', {
-      system: true,
-      text: 'Novo usuario conectado',
-      message: ws.data
-    })
-  },
-
-  message(ws, message) {
-    const { id } = ws.data.query;
-    ws.publish('notification', {
-      id,
-      message,
-      time: Date.now()
-    });
-    ws.send({
-      message
-    });
-    console.log(message);
-  },
+// app.ws('ws', {
+//   open(ws) {
+//     ws.subscribe('notification');
+//     console.log(`cliente ${ws.id} entrou.`);
+//     ws.publish('chat-geral', {
+//       system: true,
+//       text: 'Novo usuario conectado',
+//       message: ws.data
+//     })
+//   },
+//
+//   message(ws, message) {
+//     const { id } = ws.data.query;
+//     ws.publish('notification', {
+//       id,
+//       message,
+//       time: Date.now()
+//     });
+//     ws.send({
+//       message
+//     });
+//     console.log(message);
+//   },
 
   // close(ws) {
   //   console.log(`cliente ${ws.id} saiu.`);
