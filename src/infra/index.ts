@@ -11,7 +11,8 @@ import { customerRoutes } from '../routes/customerRoutes';
 const app = new Elysia()
 
 app.use(cors({
-  origin: 'http://localhost:3000',
+  // origin: 'http://localhost:3000',
+  origin: 'https://dashboard-minhaoficina.vercel.app',
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
   allowedHeaders: ['Content-Type', 'Authorization'],
   credentials: true
