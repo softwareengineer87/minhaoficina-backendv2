@@ -76,12 +76,12 @@ app.use(businessRoutes({ connection }))
 //     });
 //     console.log(message);
 //   },
-
-  // close(ws) {
-  //   console.log(`cliente ${ws.id} saiu.`);
-  // }
-
-});
+//
+//   close(ws) {
+//     console.log(`cliente ${ws.id} saiu.`);
+//   }
+//
+// });
 
 const PORT = Number(process.env.PORT) || 3333;
 app.listen(PORT, () => {
