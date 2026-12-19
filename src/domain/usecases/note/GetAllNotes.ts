@@ -9,8 +9,8 @@ class GetAllNotes {
 
   async execute(
     businessId: string,
-    page: number,
-    name?: string
+    page?: number,
+    search?: string
   ): Promise<Output> {
     const LIMIT = 10;
     const items = await this.connection.query(`SELECT n.*, c.*, v.* FROM notes AS n
@@ -18,15 +18,15 @@ class GetAllNotes {
     JOIN vehicles AS v ON v.customer_id = c.customer_id
     WHERE n.business_id = $1`, [businessId]);
     const pagination = new Pagination(LIMIT);
-    pagination.paginator(page, items);
+    pagination.paginator(items, page);
 
     let notes: Note[] = [];
-    if (name) {
+    if (search) {
       notes = await this.connection.query(`SELECT n.*, c.*, v.* FROM notes AS n
       JOIN customers AS c ON c.customer_id = n.customer_id
       JOIN vehicles AS v ON v.customer_id = c.customer_id
       WHERE n.business_id = $1 AND name ILIKE $2 LIMIT $3 OFFSET $4`,
-        [businessId, `%${name}%`, LIMIT, pagination.offset]);
+        [businessId, `%${search}%`, LIMIT, pagination.offset]);
     } else {
       notes = await this.connection.query(`SELECT n.*, c.*, v.* FROM notes AS n
       JOIN customers AS c ON c.customer_id = n.customer_id

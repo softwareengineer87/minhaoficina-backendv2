@@ -56,15 +56,17 @@ export function noteRoutes({ connection }: NoteRoutesOptions) {
     .get('/:business_id', async ({ query, params, set }) => {
       try {
         const getAllNotes = new GetAllNotes(connection);
-        const { name, page } = query as { name: string, page: string };
+        const { search, page } = query as { search: string, page: string };
         const { business_id } = params as { business_id: string };
         const convertPage = Number(page);
         let notes;
-        if (name) {
-          const lowerName = name.toLocaleLowerCase();
-          notes = await getAllNotes.execute(business_id, convertPage, lowerName);
-        } else {
+        if (page) {
           notes = await getAllNotes.execute(business_id, convertPage);
+        } else if (search) {
+          const lowerSearch = search.toLocaleLowerCase();
+          notes = await getAllNotes.execute(business_id, convertPage, lowerSearch);
+        } else {
+          notes = getAllNotes.execute(business_id);
         }
         set.status = 200;
         return notes;
@@ -80,15 +82,17 @@ export function noteRoutes({ connection }: NoteRoutesOptions) {
     .get('/', async ({ query, params, set }) => {
       try {
         const getAllNotes = new GetAllNotes(connection);
-        const { name, page } = query as { name: string, page: string };
+        const { search, page } = query as { search: string, page: string };
         const { business_id } = params as { business_id: string };
         const convertPage = Number(page);
+        const lowerSearch = search.toLocaleLowerCase();
         let notes;
-        if (name) {
-          const lowerName = name.toLocaleLowerCase();
-          notes = await getAllNotes.execute(business_id, convertPage, lowerName);
-        } else {
+        if (page) {
           notes = await getAllNotes.execute(business_id, convertPage);
+        } else if (search) {
+          notes = await getAllNotes.execute(business_id, convertPage, lowerSearch);
+        } else {
+          notes = getAllNotes.execute(business_id);
         }
         set.status = 200;
         return notes;

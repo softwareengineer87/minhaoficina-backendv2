@@ -22,8 +22,8 @@ class Pagination {
     this.offset = 0;
   }
 
-  paginator(page: number, arr: any) {
-    const pageToNumber = Number(page);
+  paginator(arr: any, page?: number) {
+    const pageToNumber = page ? Number(page) : 1;
     this.actualPage = pageToNumber;
     this.offset = (pageToNumber * this.limit) - this.limit;
     this.totalItems = arr.length;

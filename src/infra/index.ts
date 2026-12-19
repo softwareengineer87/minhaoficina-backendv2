@@ -11,8 +11,8 @@ import { customerRoutes } from '../routes/customerRoutes';
 const app = new Elysia()
 
 app.use(cors({
-  // origin: 'http://localhost:3000',
-  origin: 'https://dashboard-minhaoficina.vercel.app',
+  origin: 'http://localhost:3000',
+  // origin: 'https://dashboard-minhaoficina.vercel.app',
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
   allowedHeaders: ['Content-Type', 'Authorization'],
   credentials: true
@@ -21,12 +21,12 @@ app.use(cors({
 app.use(cookie());
 
 const connection = new PgPromiseAdapter();
-// connection.executeScript('./database/create.sql');
-try {
-  await connection.query(createSql, []).catch(console.error);
-} catch (error) {
-  console.error('Erro ao executar create.sql:', error);
-}
+connection.executeScript('./database/create.sql');
+// try {
+//   await connection.query(createSql, []).catch(console.error);
+// } catch (error) {
+//   console.error('Erro ao executar create.sql:', error);
+// }
 app.use(businessRoutes({ connection }))
   .use(noteRoutes({ connection }))
   .use(stockRoutes({ connection }))
